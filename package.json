@@ -46,5 +46,8 @@
   "dependencies": {
     "@huggingface/transformers": "^3.7.2",
     "linkedom": "^0.18.11"
+  },
+  "overrides": {
+    "vite": "^7.3.7"
   }
 }

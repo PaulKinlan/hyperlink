@@ -29,6 +29,6 @@
     "@hyperlink-experiments/shared": "1.0.0"
   },
   "devDependencies": {
-    "@types/chrome": "^0.0.208"
+    "@types/chrome": "^0.1.43"
   }
 }

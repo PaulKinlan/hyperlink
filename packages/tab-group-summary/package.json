@@ -71,7 +71,7 @@
   },
   "dependencies": {
     "@google/genai": "^1.10.0",
-    "@types/chrome": "^0.1.1",
+    "@types/chrome": "^0.1.43",
     "@types/marked": "^5.0.2",
     "linkedom": "^0.18.11",
     "marked": "^16.1.0",
