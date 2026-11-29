@@ -7,7 +7,9 @@ export class StorageManager {
   async getSettings(): Promise<AISettings> {
     return new Promise((resolve) => {
       chrome.storage.sync.get([this.storageKey], (data) => {
-        resolve(data[this.storageKey] || DEFAULT_SETTINGS);
+        resolve(
+          (data[this.storageKey] as AISettings | undefined) || DEFAULT_SETTINGS,
+        );
       });
     });
   }
