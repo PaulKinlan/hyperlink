@@ -18,10 +18,10 @@
     }
   },
   "dependencies": {
-    "ai": "^5.0.0",
-    "@ai-sdk/openai": "^2.0.0",
-    "@ai-sdk/anthropic": "^2.0.0",
-    "@ai-sdk/google": "^2.0.0",
+    "ai": "^5.0.294",
+    "@ai-sdk/openai": "^2.0.145",
+    "@ai-sdk/anthropic": "^2.0.117",
+    "@ai-sdk/google": "^2.0.115",
     "@built-in-ai/core": "^2.0.0"
   }
 }
