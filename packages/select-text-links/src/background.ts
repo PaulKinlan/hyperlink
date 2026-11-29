@@ -12,7 +12,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     try {
       const result = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
-        function: getLinksInSelection,
+        func: getLinksInSelection,
       });
 
       console.log('Result from content script:', result);
@@ -35,7 +35,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 });
 
 // Function to get all links within the current selection
-function getLinksInSelection(): string[] {
+export function getLinksInSelection(): string[] {
   const selection = window.getSelection();
   if (!selection || selection.rangeCount === 0) {
     return [];

@@ -108,7 +108,7 @@ class GoogleProvider implements ProviderInstance {
 class ChromeProvider implements ProviderInstance {
   private model: ReturnType<typeof builtInAI>;
 
-  constructor(config: ProviderConfig) {
+  constructor(_config: ProviderConfig) {
     // Chrome built-in AI returns the model directly, not a factory
     this.model = builtInAI();
   }

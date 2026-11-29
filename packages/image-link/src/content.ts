@@ -2,7 +2,6 @@ import { float32ArrayToCanvas, resizeCanvas, sliceTensor } from './imageutils';
 
 let isOptionKeyPressed = false;
 let currentImage: HTMLImageElement | null = null;
-const OFFSCREEN_DOCUMENT_PATH = 'offscreen.html';
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Alt') {
@@ -105,7 +104,7 @@ async function handleImageHover(image: HTMLImageElement) {
 
     const imageSize = { w: 1024, h: 1024 };
     const maskTensors = decodeResult.masks;
-    const [bs, noMasks, width, height] = maskTensors.dims;
+    const [, , width, height] = maskTensors.dims;
     const maskScores = decodeResult.iou_predictions.cpuData;
     const bestMaskIdx = maskScores.indexOf(Math.max(...maskScores));
     const bestMaskArray = sliceTensor(maskTensors, bestMaskIdx);
