@@ -1,47 +1,58 @@
 const OFFSCREEN_DOCUMENT_PATH = 'offscreen.html';
 
-import { pipeline, env } from '@huggingface/transformers';
+import {
+  pipeline,
+  env,
+  type ImageSegmentationPipeline,
+  type ProgressCallback,
+} from '@huggingface/transformers';
 
-env.backends.onnx.wasm.wasmPaths = {
-  'ort-wasm.wasm': chrome.runtime.getURL('dist/wasm/ort-wasm.wasm'),
-  'ort-wasm-simd.wasm': chrome.runtime.getURL('dist/wasm/ort-wasm-simd.wasm'),
-  'ort-wasm-threaded.wasm': chrome.runtime.getURL(
-    'dist/wasm/ort-wasm-threaded.wasm',
-  ),
-  'ort-wasm-simd-threaded.wasm': chrome.runtime.getURL(
-    'dist/wasm/ort-wasm-simd-threaded.wasm',
-  ),
-  'ort-wasm-simd-threaded.mjs': chrome.runtime.getURL(
-    'dist/wasm/ort-wasm-simd-threaded.mjs',
-  ),
-  'ort-wasm-simd-threaded.jesp.mjs': chrome.runtime.getURL(
-    'dist/wasm/ort-wasm-simd-threaded.jesp.mjs',
-  ),
-};
+if (env.backends.onnx.wasm) {
+  env.backends.onnx.wasm.wasmPaths = chrome.runtime.getURL('dist/wasm/');
+  // Force single-threaded execution to avoid dynamic import() in extension service workers.
+  env.backends.onnx.wasm.numThreads = 1;
+}
 
 env.allowLocalModels = true;
 
-// **THE FIX: Force single-threaded execution to avoid dynamic import()** 🧑‍💻
-// This tells the library to use a WASM backend version that doesn't
-// need to dynamically import worker scripts.
-env.backends.onnx.wasm.numThreads = 1;
-class PipelineSingleton {
-  static task = 'image-segmentation';
-  static model = 'Xenova/detr-resnet-50-panoptic';
-  static instance = null;
+interface ImageLinkMessage {
+  action: 'encodeImage' | 'decodeMask';
+  name?: string;
+  imageData?: string;
+  height?: number;
+  width?: number;
+  maskData?: unknown;
+}
 
-  static async getInstance(progress_callback = null) {
-    this.instance ??= pipeline(this.task, this.model, {
-      progress_callback,
-      local_files_only: true,
-    });
+class PipelineSingleton {
+  static task = 'image-segmentation' as const;
+  static model = 'Xenova/detr-resnet-50-panoptic';
+  static instance: Promise<ImageSegmentationPipeline> | null = null;
+
+  static async getInstance(
+    progress_callback?: ProgressCallback,
+  ): Promise<ImageSegmentationPipeline> {
+    if (!this.instance) {
+      const createPipeline = pipeline as unknown as (
+        task: typeof this.task,
+        model: string,
+        options: {
+          progress_callback?: ProgressCallback;
+          local_files_only?: boolean;
+        },
+      ) => Promise<ImageSegmentationPipeline>;
+      this.instance = createPipeline(this.task, this.model, {
+        progress_callback,
+        local_files_only: true,
+      });
+    }
 
     return this.instance;
   }
 }
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  handleMessage(request, sender).then((response) => {
+  handleMessage(request as ImageLinkMessage, sender).then((response) => {
     console.log('Response from offscreen:', request, response);
     // Forward the response back to the content script
     sendResponse(response);
@@ -49,7 +60,10 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   return true; // Keep the message channel open for async response
 });
 
-const handleMessage = async (request, sender) => {
+const handleMessage = async (
+  request: ImageLinkMessage,
+  _sender: chrome.runtime.MessageSender,
+) => {
   if (request.action === 'encodeImage') {
     // Create the offscreen document if it doesn't exist
     if (!(await hasOffscreenDocument())) {
@@ -60,19 +74,10 @@ const handleMessage = async (request, sender) => {
       });
     }
 
-    const pipeline = await PipelineSingleton.getInstance(console.log);
-    const segmentation = await pipeline(request.imageData);
+    const segmenter = await PipelineSingleton.getInstance(console.log);
+    const segmentation = await segmenter(request.imageData ?? '');
 
-    // const imageResponse = await chrome.runtime.sendMessage({
-    //   target: 'offscreen',
-    //   action: 'encodeImage',
-    //   name: request.name,
-    //   imageData: request.imageData,
-    //   height: request.height,
-    //   width: request.width,
-    // });
-
-    return imageResponse;
+    return segmentation;
   } else if (request.action === 'decodeMask') {
     // Create the offscreen document if it doesn't exist
     if (!(await hasOffscreenDocument())) {

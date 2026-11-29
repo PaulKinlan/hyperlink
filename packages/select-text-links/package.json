@@ -28,13 +28,12 @@
       "clean": "if-file-deleted"
     },
     "build": {
-      "command": "esbuild src/background.ts src/content.ts --bundle --platform=browser --outdir=dist --format=esm",
+      "command": "esbuild src/background.ts --bundle --platform=browser --outdir=dist --format=esm",
       "files": [
         "src/**/*.ts"
       ],
       "output": [
-        "dist/background.js",
-        "dist/content.js"
+        "dist/background.js"
       ],
       "dependencies": [
         "manifest",

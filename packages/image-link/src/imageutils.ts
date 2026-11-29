@@ -111,8 +111,11 @@ export function resizeAndPadBox(
  * input: onnx Tensor [B, *, W, H] and index idx
  * output: Tensor [B, idx, W, H]
  **/
-export function sliceTensor(tensor: any, idx: number) {
-  const [bs, noMasks, width, height] = tensor.dims;
+export function sliceTensor(
+  tensor: { dims: readonly number[]; cpuData: Float32Array },
+  idx: number,
+) {
+  const [, , width, height] = tensor.dims;
   const stride = width * height;
   const start = stride * idx,
     end = start + stride;
@@ -135,11 +138,11 @@ export function float32ArrayToCanvas(
   for (let srcIdx = 0; srcIdx < array.length; srcIdx++) {
     const trgIdx = srcIdx * C;
     const maskedPx = array[srcIdx] > 0;
-    imageData[trgIdx] = maskedPx > 0 ? 0x32 : 0;
-    imageData[trgIdx + 1] = maskedPx > 0 ? 0xcd : 0;
-    imageData[trgIdx + 2] = maskedPx > 0 > 0 ? 0x32 : 0;
-    // imageData[trgIdx + 3] = maskedPx > 0 ? 150 : 0 // alpha
-    imageData[trgIdx + 3] = maskedPx > 0 ? 255 : 0; // alpha
+    imageData[trgIdx] = maskedPx ? 0x32 : 0;
+    imageData[trgIdx + 1] = maskedPx ? 0xcd : 0;
+    imageData[trgIdx + 2] = maskedPx ? 0x32 : 0;
+    // imageData[trgIdx + 3] = maskedPx ? 150 : 0 // alpha
+    imageData[trgIdx + 3] = maskedPx ? 255 : 0; // alpha
   }
 
   const canvas = document.createElement('canvas');

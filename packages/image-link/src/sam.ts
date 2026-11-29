@@ -107,7 +107,7 @@ export class SAM2 {
   }
 
   async encodeImage(inputTensor: ort.Tensor) {
-    const [session, device] = (await this.getEncoderSession()) as [
+    const [session] = (await this.getEncoderSession()) as [
       ort.InferenceSession,
       string,
     ];
@@ -124,7 +124,7 @@ export class SAM2 {
     points: { x: number; y: number; label: number }[],
     masks: ort.Tensor | null,
   ) {
-    const [session, device] = (await this.getDecoderSession()) as [
+    const [session] = (await this.getDecoderSession()) as [
       ort.InferenceSession,
       string,
     ];

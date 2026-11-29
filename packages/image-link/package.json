@@ -6,6 +6,7 @@
   "main": "dist/content.js",
   "scripts": {
     "build": "wireit",
+    "download-models": "wireit",
     "zip": "wireit"
   },
   "wireit": {
@@ -20,14 +21,14 @@
       ],
       "clean": "if-file-deleted"
     },
-    "scripts:download-models": {
+    "download-models": {
       "command": "node ./scripts/download-model-files.mjs",
       "files": [
         "scripts/download-model-files.mjs",
         "package.json"
       ],
       "output": [
-        "dist/models/**"
+        "models/**"
       ],
       "clean": "if-file-deleted"
     },
@@ -82,12 +83,13 @@
         "!dist/wasm/**"
       ],
       "output": [
-        "dist"
+        "dist/index.js",
+        "dist/content.js",
+        "dist/offscreen.js"
       ],
       "clean": "if-file-deleted",
       "dependencies": [
         "scripts:download-wasm",
-        "scripts:download-models",
         "icons",
         "manifest"
       ]
