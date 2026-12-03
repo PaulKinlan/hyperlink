@@ -71,14 +71,14 @@
     }
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^2.0.0",
-    "@ai-sdk/google": "^2.0.0",
-    "@ai-sdk/openai": "^2.0.0",
-    "@built-in-ai/core": "^2.0.0",
+    "@ai-sdk/anthropic": "^4.0.112",
+    "@ai-sdk/google": "^4.0.129",
+    "@ai-sdk/openai": "^4.0.126",
+    "@built-in-ai/core": "^3.0.1",
     "@hyperlink-experiments/shared": "1.0.0",
     "ai": "^5.0.0",
-    "isomorphic-dompurify": "^2.16.0",
-    "turndown": "^7.1.2"
+    "isomorphic-dompurify": "^4.9.0",
+    "turndown": "^7.2.5"
   },
   "devDependencies": {
     "@types/turndown": "^5.0.4"
